@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Necesidades por Escena - Rodaje CABE AESS 2026</title>
+    <style>
+        :root {
+            --cabe-red: #FF2222;
+            --cabe-dark: #1a1a1a;
+            --cabe-gray: #666;
+            --cabe-light: #f8f9fa;
+            --cabe-border: #e0e0e0;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--cabe-light);
+            color: var(--cabe-dark);
+            line-height: 1.5;
+            font-size: 13px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+        header {
+            background: var(--cabe-dark);
+            color: white;
+            padding: 25px 30px;
+            margin-bottom: 20px;
+            border-bottom: 4px solid var(--cabe-red);
+        }
+        header h1 { font-size: 22px; margin-bottom: 5px; }
+        header p { color: #aaa; font-size: 13px; }
+
+        .progress-bar {
+            background: #333;
+            border-radius: 10px;
+            height: 20px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, var(--cabe-red), #ff6b6b);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 12px 24px;
+            background: white;
+            border: 2px solid var(--cabe-border);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .tab:hover { border-color: var(--cabe-red); }
+        .tab.active {
+            background: var(--cabe-red);
+            color: white;
+            border-color: var(--cabe-red);
+        }
+
+        .content { display: none; }
+        .content.active { display: block; }
+
+        .video-header {
+            background: var(--cabe-dark);
+            color: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            margin-top: 20px;
+        }
+        .video-header h2 { font-size: 18px; margin-bottom: 5px; }
+        .video-header .meta { font-size: 12px; color: #aaa; }
+        .video-header .meta span {
+            background: var(--cabe-red);
+            padding: 3px 10px;
+            border-radius: 4px;
+            color: white;
+            margin-right: 10px;
+        }
+
+        .scene-table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .scene-table th {
+            background: #2a2a2a;
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        .scene-table td {
+            padding: 15px 12px;
+            border-bottom: 1px solid var(--cabe-border);
+            vertical-align: top;
+        }
+        .scene-table tr:hover { background: #fafafa; }
+
+        .scene-table .col-bloque { width: 10%; font-weight: 600; }
+        .scene-table .col-duracion { width: 8%; text-align: center; }
+        .scene-table .col-visual { width: 22%; }
+        .scene-table .col-audio { width: 22%; font-style: italic; color: #555; }
+        .scene-table .col-necesidades { width: 38%; }
+
+        .bloque-name {
+            background: var(--cabe-red);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            display: inline-block;
+            margin-bottom: 5px;
+        }
+        .duracion {
+            background: var(--cabe-dark);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .necesidades-list { list-style: none; }
+        .necesidades-list li {
+            display: flex;
+            align-items: flex-start;
+            padding: 6px 0;
+            gap: 8px;
+            border-bottom: 1px dashed #eee;
+        }
+        .necesidades-list li:last-child { border-bottom: none; }
+        .necesidades-list input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--cabe-red);
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .necesidades-list .item-text { flex: 1; font-size: 12px; }
+        .necesidades-list li.checked .item-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .categoria {
+            font-size: 9px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-right: 5px;
+            white-space: nowrap;
+        }
+        .cat-locacion { background: #dbeafe; color: #1e40af; }
+        .cat-talento { background: #fce7f3; color: #be185d; }
+        .cat-tecnico { background: #d1fae5; color: #065f46; }
+        .cat-props { background: #fef3c7; color: #92400e; }
+        .cat-grafico { background: #e0e7ff; color: #3730a3; }
+        .cat-audio { background: #ede9fe; color: #5b21b6; }
+        .cat-coord { background: #ffedd5; color: #c2410c; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .stat-card .number { font-size: 28px; font-weight: 700; color: var(--cabe-red); }
+        .stat-card .label { font-size: 10px; color: var(--cabe-gray); text-transform: uppercase; }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+        }
+
+        .section-general {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .section-general-header {
+            background: var(--cabe-dark);
+            color: white;
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .section-general-header h3 { font-size: 14px; }
+        .section-general-content { padding: 20px; }
+
+        .general-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .general-card h4 {
+            font-size: 12px;
+            color: var(--cabe-dark);
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--cabe-red);
+        }
+
+        @media print {
+            .tabs { display: none; }
+            .content { display: block !important; page-break-after: always; }
+            .scene-table { page-break-inside: avoid; }
+            .scene-table tr { page-break-inside: avoid; }
+        }
+
+        @media (max-width: 1200px) {
+            .scene-table { font-size: 11px; }
+            .scene-table td { padding: 10px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Lista de Necesidades por Escena</h1>
+            <p>CABE Trasteros - Premios AESS 2026 | Documento Interno de Produccion</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill">0% Completado</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="stats">
+            <div class="stat-card">
+                <div class="number" id="totalItems">0</div>
+                <div class="label">Items Totales</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="completedItems">0</div>
+                <div class="label">Completados</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" id="pendingItems">0</div>
+                <div class="label">Pendientes</div>
+            </div>
+            <div class="stat-card">
+                <div class="number">13</div>
+                <div class="label">Escenas Total</div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <span style="font-weight: 600; margin-right: 10px;">Categorias:</span>
+            <div class="legend-item"><span class="categoria cat-locacion">LOC</span> Locacion</div>
+            <div class="legend-item"><span class="categoria cat-talento">TAL</span> Talento/Personas</div>
+            <div class="legend-item"><span class="categoria cat-tecnico">TEC</span> Tecnico</div>
+            <div class="legend-item"><span class="categoria cat-props">SET</span> Props/Set</div>
+            <div class="legend-item"><span class="categoria cat-grafico">GFX</span> Grafico/Motion</div>
+            <div class="legend-item"><span class="categoria cat-audio">AUD</span> Audio</div>
+            <div class="legend-item"><span class="categoria cat-coord">COO</span> Coordinacion</div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('video1')">Video 1: Multicentro</div>
+            <div class="tab" onclick="showTab('video2')">Video 2: Impulso Tech</div>
+            <div class="tab" onclick="showTab('general')">Necesidades Generales</div>
+        </div>
+
+        <!-- VIDEO 1: MULTICENTRO -->
+        <div id="video1" class="content active">
+            <div class="video-header">
+                <h2>Video 1: Mejor Operador Multicentro</h2>
+                <div class="meta">
+                    <span>2:30 min</span>
+                    <span>4K 16:9</span>
+                    Tono: Profesional, innovador, cercano | Estilo: Moderno, limpio, tecnologico
+                </div>
+            </div>
+
+            <table class="scene-table">
+                <thead>
+                    <tr>
+                        <th class="col-bloque">Bloque</th>
+                        <th class="col-duracion">Duracion</th>
+                        <th class="col-visual">Visual</th>
+                        <th class="col-audio">Audio / Voz en Off</th>
+                        <th class="col-necesidades">Necesidades</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- BLOQUE 1: APERTURA -->
+                    <tr>
+                        <td class="col-bloque">
+                            <span class="bloque-name">1. APERTURA</span>
+                        </td>
+                        <td class="col-duracion">
+                            <span class="duracion">0:00-0:20</span>
+                        </td>
+                        <td class="col-visual">
+                            Drone amanecer Barcelona → fachada CABE → mano con app → pasillos iluminados
+                        </td>
+                        <td class="col-audio">
+                            "Imagina un trastero sin llaves. Sin horarios. Sin esperas. Imagina el futuro del self storage. Imagina Cabe."
+                        </td>
+                        <td class="col-necesidades">
+                            <ul class="necesidades-list">
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Locacion exterior Barcelona para toma drone amanecer (skyline reconocible)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Fachada centro CABE Barcelona (exterior limpio, logo visible)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Pasillos interiores centro CABE (iluminados, modernos)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Drone 4K con operador certificado + permisos vuelo urbano</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Camara principal 4K</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Gimbal/Steadicam para tomas pasillos</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Iluminacion LED portatil (interiores)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-talento">TAL</span>Modelo para toma de mano con smartphone</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-props">SET</span>Smartphone con app CABE instalada (pantalla limpia)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Logo CABE + texto "El trastero del futuro, hoy" (0:15)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Locutor: texto apertura</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Musica inicio (corporativa, moderna)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Permiso vuelo drone AESA/Ayuntamiento</span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <!-- BLOQUE 2: ESCALA -->
+                    <tr>
+                        <td class="col-bloque">
+                            <span class="bloque-name">2. ESCALA</span>
+                        </td>
+                        <td class="col-duracion">
+                            <span class="duracion">0:20-0:50</span>
+                        </td>
+                        <td class="col-visual">
+                            Mapa España animado (20 puntos) → montaje fachadas Barcelona, Madrid, Palma, Zaragoza
+                        </td>
+                        <td class="col-audio">
+                            "20 centros en las principales ciudades de España. Una red que no para de crecer, con un modelo que revoluciona el sector."
+                        </td>
+                        <td class="col-necesidades">
+                            <ul class="necesidades-list">
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Fachada centro CABE Madrid</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Fachada centro CABE Palma</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Fachada centro CABE Zaragoza</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Camara 4K para exteriores (cada ciudad)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Mapa de España animado con 20 puntos (motion graphics)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Contador animado "20 CENTROS" (0:22)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Texto "4 CIUDADES, UN MISMO ESTANDAR" (0:45)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Locutor: texto escala</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Coordinar rodaje en 4 ciudades (logistica viajes)</span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <!-- BLOQUE 3: MODELO DIGITAL -->
+                    <tr>
+                        <td class="col-bloque">
+                            <span class="bloque-name">3. MODELO DIGITAL</span>
+                        </td>
+                        <td class="col-duracion">
+                            <span class="duracion">0:50-1:20</span>
+                        </td>
+                        <td class="col-visual">
+                            Demo app → cliente accediendo de noche → POV puerta se abre → <strong>TESTIMONIO CLIENTE</strong>
+                        </td>
+                        <td class="col-audio">
+                            "Sin personal en los centros. Sin llaves. Acceso 24/7. Contratas online, accedes con tu móvil."
+                        </td>
+                        <td class="col-necesidades">
+                            <ul class="necesidades-list">
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Centro CABE para toma nocturna (iluminacion noche)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Entrada centro con sistema de acceso visible</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-talento">TAL</span>Cliente CABE real - perfil profesional urbano (testimonio)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Iluminacion nocturna profesional</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Microfono lavalier para testimonio cliente</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Camara POV / GoPro para toma puerta abriendose</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-props">SET</span>Smartphone con app para demo en camara</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-props">SET</span>Vestuario cliente (casual profesional)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording demo app (flujo acceso)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Texto "ACCESO 24/7 · SIN LLAVES" (1:03)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Locutor: texto modelo digital</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Grabacion testimonio cliente (texto sugerido en guion)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Efecto sonido puerta abriendose</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Seleccionar cliente satisfecho + cesion derechos imagen</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Coordinar acceso nocturno al centro</span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <!-- BLOQUE 4: GESTION CENTRALIZADA -->
+                    <tr>
+                        <td class="col-bloque">
+                            <span class="bloque-name">4. GESTION CENTRALIZADA</span>
+                        </td>
+                        <td class="col-duracion">
+                            <span class="duracion">1:20-1:50</span>
+                        </td>
+                        <td class="col-visual">
+                            Oficinas centrales → dashboards ocupacion → <strong>ENTREVISTA DIRECTOR</strong>
+                        </td>
+                        <td class="col-audio">
+                            "20 centros, una sola plataforma. Mismo nivel de servicio en Barcelona que en Zaragoza."
+                        </td>
+                        <td class="col-necesidades">
+                            <ul class="necesidades-list">
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Oficinas centrales CABE (ambiente trabajo moderno)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-talento">TAL</span>Fernando Vanrell - Director CABE (entrevista)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Kit iluminacion entrevista (3 puntos)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Microfono lavalier para Fernando</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Camara secundaria (plano detalle/B-roll)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-props">SET</span>Monitores mostrando dashboards de ocupacion</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording dashboard Kypiq (ocupacion multicentro)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Locutor: texto gestion</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Grabacion entrevista Fernando (texto sugerido en guion)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Bloquear 2-3 horas disponibilidad Fernando Vanrell</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Cesion derechos imagen Fernando</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Acceso sistema Kypiq para grabacion pantalla</span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <!-- BLOQUE 5: CRECIMIENTO -->
+                    <tr>
+                        <td class="col-bloque">
+                            <span class="bloque-name">5. CRECIMIENTO</span>
+                        </td>
+                        <td class="col-duracion">
+                            <span class="duracion">1:50-2:15</span>
+                        </td>
+                        <td class="col-visual">
+                            Timeline 2022→2026 → grafico crecimiento → inauguracion centro → clientes diversos
+                        </td>
+                        <td class="col-audio">
+                            "BC Partners invirtió 40M€ en nuestra visión. De 1 a 20+ centros en solo 3 años."
+                        </td>
+                        <td class="col-necesidades">
+                            <ul class="necesidades-list">
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Centro CABE para simular inauguracion (o material archivo)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-talento">TAL</span>Clientes diversos para montaje (familias, autonomos, empresas)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Timeline animado 2022→2026 (motion graphics)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Grafico crecimiento centros (1 a 20+)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Texto "€40M INVERSION BC PARTNERS" (1:56)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Locutor: texto crecimiento</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Musica build-up hacia cierre</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Permiso uso logo/mencion BC Partners</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Material archivo inauguraciones (si existe)</span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <!-- BLOQUE 6: CIERRE -->
+                    <tr>
+                        <td class="col-bloque">
+                            <span class="bloque-name">6. CIERRE</span>
+                        </td>
+                        <td class="col-duracion">
+                            <span class="duracion">2:15-2:30</span>
+                        </td>
+                        <td class="col-visual">
+                            Montaje beauty → equipo CABE → Logo + #VotaCabe
+                        </td>
+                        <td class="col-audio">
+                            "Cabe Trasteros. 20 centros. Un modelo. El futuro del self storage en España."
+                        </td>
+                        <td class="col-necesidades">
+                            <ul class="necesidades-list">
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Locacion para plano equipo (oficinas o centro)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-talento">TAL</span>Equipo CABE completo para plano grupal</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-props">SET</span>Vestuario corporativo equipo (polos/camisetas CABE)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Logo CABE alta resolucion (vectorial)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Logo Premios AESS 2026</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Hashtag #VotaCabe diseñado (2:25)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Montaje beauty shots mejores tomas</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Locutor: texto cierre</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Musica cierre (resolucion epica)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Coordinar dia con todo el equipo disponible</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Cesion derechos imagen empleados</span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- VIDEO 2: IMPULSO TECH -->
+        <div id="video2" class="content">
+            <div class="video-header">
+                <h2>Video 2: Premio Impulso Tech</h2>
+                <div class="meta">
+                    <span>2:50 min</span>
+                    <span>Customer Journey</span>
+                    Tono: Innovador, dinamico, data-driven | Musica: Electronica corporativa progresiva
+                </div>
+            </div>
+
+            <table class="scene-table">
+                <thead>
+                    <tr>
+                        <th class="col-bloque">Bloque</th>
+                        <th class="col-duracion">Duracion</th>
+                        <th class="col-visual">Visual</th>
+                        <th class="col-audio">Audio / Voz en Off</th>
+                        <th class="col-necesidades">Necesidades</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- BLOQUE 0: HOOK -->
+                    <tr>
+                        <td class="col-bloque">
+                            <span class="bloque-name">0. HOOK</span>
+                        </td>
+                        <td class="col-duracion">
+                            <span class="duracion">0:00-0:10</span>
+                        </td>
+                        <td class="col-visual">
+                            Pantalla dividida: tradicional (desaturado) vs digital (colores vivos). Transicion "barrido".
+                        </td>
+                        <td class="col-audio">
+                            "Y si te dijéramos que alquilar un trastero puede ser tan fácil como pedir un taxi..."
+                        </td>
+                        <td class="col-necesidades">
+                            <ul class="necesidades-list">
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Pantalla dividida: lado tradicional (desaturado, antiguo)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Pantalla dividida: lado digital (colores vivos, moderno)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Efecto transicion "barrido" entre ambos lados</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Locutor: texto hook</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Musica electronica intro (tension/expectativa)</span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <!-- BLOQUE 1: BUSCAR -->
+                    <tr>
+                        <td class="col-bloque">
+                            <span class="bloque-name">1. BUSCAR</span>
+                        </td>
+                        <td class="col-duracion">
+                            <span class="duracion">0:10-0:30</span>
+                        </td>
+                        <td class="col-visual">
+                            Screen recording APP: busqueda, filtros, mapa 20 centros, disponibilidad real-time
+                        </td>
+                        <td class="col-audio">
+                            "Todo empieza desde tu sofá. Sin llamadas. Sin esperas. Sin sorpresas."
+                        </td>
+                        <td class="col-necesidades">
+                            <ul class="necesidades-list">
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Set tipo "hogar" para plano persona en sofa (opcional)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-talento">TAL</span>Actor/modelo para customer journey (mismo en todas las fases)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Software captura pantalla profesional (alta calidad)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Smartphone ultimo modelo para grabacion app</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: flujo busqueda centros en app</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: filtros de busqueda</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: mapa con 20 centros</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: disponibilidad en tiempo real</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Icono/grafico fase "BUSCAR"</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Locutor: texto buscar</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>App CABE actualizada y funcional para grabacion</span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <!-- BLOQUE 2: CONTRATAR -->
+                    <tr>
+                        <td class="col-bloque">
+                            <span class="bloque-name">2. CONTRATAR</span>
+                        </td>
+                        <td class="col-duracion">
+                            <span class="duracion">0:30-0:55</span>
+                        </td>
+                        <td class="col-visual">
+                            Screen recording: formulario → foto DNI → firma digital → check verde. Comparativa: "ANTES: 2-3 días vs AHORA: 5 min"
+                        </td>
+                        <td class="col-audio">
+                            "Contratación 100% online. En menos de 5 minutos tienes tu trastero."
+                        </td>
+                        <td class="col-necesidades">
+                            <ul class="necesidades-list">
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-talento">TAL</span>Manos para toma detalle llenando formulario</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-props">SET</span>DNI de prueba/ficticio para demo (o difuminado)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: formulario de contratacion</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: captura foto DNI</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: firma digital</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: confirmacion (check verde)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Comparativa animada "ANTES: 2-3 dias vs AHORA: 5 min"</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Icono/grafico fase "CONTRATAR"</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Locutor: texto contratar</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Efecto sonido "success" / confirmacion</span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <!-- BLOQUE 3: ACCEDER -->
+                    <tr>
+                        <td class="col-bloque">
+                            <span class="bloque-name">3. ACCEDER</span>
+                        </td>
+                        <td class="col-duracion">
+                            <span class="duracion">0:55-1:25</span>
+                        </td>
+                        <td class="col-visual">
+                            Llegada al centro → detalle hardware <strong>Kleeiq</strong> → codigo QR → LED verde → puerta se abre → pasillos iluminandose
+                        </td>
+                        <td class="col-audio">
+                            "Tu móvil es tu llave. El sistema Kleeiq te da acceso instantáneo. 24/7/365. Sin llaves que perder."
+                        </td>
+                        <td class="col-necesidades">
+                            <ul class="necesidades-list">
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Entrada centro CABE con sistema Kleeiq visible</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Pasillos con sistema iluminacion automatica</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-talento">TAL</span>Actor customer journey llegando al centro</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Lente macro para detalle hardware Kleeiq</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Gimbal para seguimiento pasillos</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-props">SET</span>Hardware Kleeiq limpio y funcional (lector QR, LED)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-props">SET</span>Smartphone mostrando codigo QR de acceso</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: generacion codigo QR en app</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Icono/grafico fase "ACCEDER"</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Locutor: texto acceder</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Efecto sonido beep QR + puerta desbloqueando</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Coordinar que sistema Kleeiq este operativo para demo real</span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <!-- BLOQUE 4: USAR -->
+                    <tr>
+                        <td class="col-bloque">
+                            <span class="bloque-name">4. USAR</span>
+                        </td>
+                        <td class="col-duracion">
+                            <span class="duracion">1:25-1:45</span>
+                        </td>
+                        <td class="col-visual">
+                            Montaje: guardando objetos → historial accesos en app → factura automatica → upgrade de trastero → centro de noche (sin personal)
+                        </td>
+                        <td class="col-audio">
+                            "Gestión remota total. El centro funciona solo. Tú tienes el control."
+                        </td>
+                        <td class="col-necesidades">
+                            <ul class="necesidades-list">
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Interior trastero para toma guardando objetos</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Centro CABE de noche (sin personal, funcionando solo)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-talento">TAL</span>Actor guardando objetos en trastero</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-props">SET</span>Cajas de carton (aspecto nuevo, limpio)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-props">SET</span>Objetos variados para trastero (muebles, maletas, equipos)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: historial de accesos en app</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: factura automatica</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: upgrade de trastero</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Icono/grafico fase "USAR"</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Locutor: texto usar</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Acceso nocturno para tomas centro sin personal</span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <!-- BLOQUE 5: GESTIONAR -->
+                    <tr>
+                        <td class="col-bloque">
+                            <span class="bloque-name">5. GESTIONAR</span>
+                        </td>
+                        <td class="col-duracion">
+                            <span class="duracion">1:45-2:10</span>
+                        </td>
+                        <td class="col-visual">
+                            Dashboard <strong>Kypiq</strong>: ocupacion 20 centros → alertas → videovigilancia → CRM → facturacion automatica
+                        </td>
+                        <td class="col-audio">
+                            "Y detrás de cada experiencia perfecta... Kypiq. 20 centros desde una sola pantalla. Todo integrado. Todo automatizado."
+                        </td>
+                        <td class="col-necesidades">
+                            <ul class="necesidades-list">
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Sala de control / oficinas con monitores grandes</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Ordenador con acceso Kypiq (permisos, datos demo)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Software captura pantalla para Kypiq</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-props">SET</span>Monitores mostrando dashboard Kypiq</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: dashboard ocupacion 20 centros</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: sistema de alertas</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: integracion videovigilancia</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: modulo CRM</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Screen recording: facturacion automatica</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Icono/grafico fase "GESTIONAR"</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Locutor: texto gestionar</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Acceso completo a Kypiq con datos reales o demo</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Anonimizar datos sensibles si se usan reales</span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <!-- BLOQUE 6: RESULTADOS -->
+                    <tr>
+                        <td class="col-bloque">
+                            <span class="bloque-name">6. RESULTADOS</span>
+                        </td>
+                        <td class="col-duracion">
+                            <span class="duracion">2:10-2:30</span>
+                        </td>
+                        <td class="col-visual">
+                            Fondo oscuro + metricas animadas con contadores + planos rapidos centros/clientes
+                        </td>
+                        <td class="col-audio">
+                            "¿Los resultados? Hablan solos."
+                        </td>
+                        <td class="col-necesidades">
+                            <ul class="necesidades-list">
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-talento">TAL</span>Clientes diversos para planos rapidos montaje</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Fondo oscuro profesional para metricas</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Contador animado: Incidencias -60%</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Contador animado: Costes admin -40%</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Contador animado: 20 centros automatizados</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Contador animado: 100% contratacion digital</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Contador animado: Acceso 24/7</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Contador animado: Alta en menos de 5 min</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Locutor: texto resultados</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Musica build-up dramatico</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Verificar precision de todas las metricas con CABE</span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+
+                    <!-- BLOQUE 7: CIERRE -->
+                    <tr>
+                        <td class="col-bloque">
+                            <span class="bloque-name">7. CIERRE</span>
+                        </td>
+                        <td class="col-duracion">
+                            <span class="duracion">2:30-2:50</span>
+                        </td>
+                        <td class="col-visual">
+                            Drone centro CABE → Logo CABE × Xperitt → #PremiosAESS2026
+                        </td>
+                        <td class="col-audio">
+                            "CABE. Donde la tecnología no es el futuro... es el presente. Innovación que se mide en resultados."
+                        </td>
+                        <td class="col-necesidades">
+                            <ul class="necesidades-list">
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-locacion">LOC</span>Exterior centro CABE para toma drone cierre</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Drone 4K con operador</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Logo CABE alta resolucion</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Logo Xperitt (partner tecnologico)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Animacion logos combinados CABE x Xperitt</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-grafico">GFX</span>Hashtag #PremiosAESS2026 diseñado</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Locutor: texto cierre</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-audio">AUD</span>Musica cierre epico (resolucion)</span>
+                                </li>
+                                <li>
+                                    <input type="checkbox" onchange="updateProgress()">
+                                    <span class="item-text"><span class="categoria cat-coord">COO</span>Permiso uso logo Xperitt</span>
+                                </li>
+                            </ul>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- NECESIDADES GENERALES -->
+        <div id="general" class="content">
+            <div class="section-general">
+                <div class="section-general-header" onclick="toggleSection(this)">
+                    <h3>EQUIPO HUMANO DE PRODUCCION (Ambos Videos)</h3>
+                    <span>▼</span>
+                </div>
+                <div class="section-general-content">
+                    <ul class="necesidades-list">
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Director/Coordinador de produccion</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Director de fotografia (experiencia video corporativo 4K)</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Operador de camara principal</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Piloto de drone certificado (licencia vigente, seguro)</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Tecnico de sonido (entrevistas y testimonios)</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Tecnico de iluminacion (interiores y noche)</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-tecnico">TEC</span>Editor de video (postproduccion, color grading)</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-grafico">GFX</span>Motion graphics / Animador (mapas, contadores, transiciones)</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section-general">
+                <div class="section-general-header" onclick="toggleSection(this)">
+                    <h3>PERMISOS Y DOCUMENTACION LEGAL</h3>
+                    <span>▼</span>
+                </div>
+                <div class="section-general-content">
+                    <ul class="necesidades-list">
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Permiso vuelo drone zona urbana (AESA/Ayuntamiento Barcelona)</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Cesion derechos imagen: Fernando Vanrell</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Cesion derechos imagen: Cliente testimonio</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Cesion derechos imagen: Equipo CABE (todos los empleados)</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Cesion derechos imagen: Actores/modelos contratados</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-audio">AUD</span>Licencias musica (royalty-free o compra) - 2 pistas</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Permiso uso logo BC Partners</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Permiso uso logo Xperitt</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Aprobacion legal/marketing textos finales</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section-general">
+                <div class="section-general-header" onclick="toggleSection(this)">
+                    <h3>COORDINACION CON CABE</h3>
+                    <span>▼</span>
+                </div>
+                <div class="section-general-content">
+                    <ul class="necesidades-list">
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Acceso a centros para rodaje (coordinar fechas con operaciones)</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Acceso sistema Kypiq para grabacion (permisos, cuenta demo)</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Disponibilidad Fernando Vanrell (2-3 horas minimo)</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Seleccion y contacto cliente para testimonio</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Coordinar dia plano grupal equipo completo</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>App CABE actualizada y funcional para demos</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Material archivo (inauguraciones, fotos historicas)</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-coord">COO</span>Verificacion metricas y datos para graficos</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section-general">
+                <div class="section-general-header" onclick="toggleSection(this)">
+                    <h3>ASSETS GRAFICOS COMPARTIDOS</h3>
+                    <span>▼</span>
+                </div>
+                <div class="section-general-content">
+                    <ul class="necesidades-list">
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-grafico">GFX</span>Logo CABE alta resolucion (vectorial, todas las variantes)</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-grafico">GFX</span>Logo Premios AESS 2026</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-grafico">GFX</span>Guia de estilo CABE (colores, tipografias)</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-grafico">GFX</span>Plantilla lower thirds / textos en pantalla</span>
+                        </li>
+                        <li>
+                            <input type="checkbox" onchange="updateProgress()">
+                            <span class="item-text"><span class="categoria cat-grafico">GFX</span>Paleta de transiciones coherente</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+            document.querySelector(`[onclick="showTab('${tabId}')"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function toggleSection(header) {
+            const content = header.nextElementSibling;
+            const arrow = header.querySelector('span:last-child');
+            if (content.style.display === 'none') {
+                content.style.display = 'block';
+                if (arrow) arrow.textContent = '▼';
+            } else {
+                content.style.display = 'none';
+                if (arrow) arrow.textContent = '►';
+            }
+        }
+
+        function updateProgress() {
+            const checkboxes = document.querySelectorAll('.necesidades-list input[type="checkbox"]');
+            const total = checkboxes.length;
+            const checked = document.querySelectorAll('.necesidades-list input[type="checkbox"]:checked').length;
+            const percentage = Math.round((checked / total) * 100);
+
+            document.getElementById('totalItems').textContent = total;
+            document.getElementById('completedItems').textContent = checked;
+            document.getElementById('pendingItems').textContent = total - checked;
+
+            const progressFill = document.getElementById('progressFill');
+            progressFill.style.width = percentage + '%';
+            progressFill.textContent = percentage + '% Completado';
+
+            checkboxes.forEach(cb => {
+                const li = cb.closest('li');
+                if (cb.checked) {
+                    li.classList.add('checked');
+                } else {
+                    li.classList.remove('checked');
+                }
+            });
+
+            localStorage.setItem('cabeChecklistV2', JSON.stringify(
+                Array.from(checkboxes).map(cb => cb.checked)
+            ));
+        }
+
+        function loadProgress() {
+            const saved = localStorage.getItem('cabeChecklistV2');
+            if (saved) {
+                const states = JSON.parse(saved);
+                const checkboxes = document.querySelectorAll('.necesidades-list input[type="checkbox"]');
+                checkboxes.forEach((cb, i) => {
+                    if (states[i]) cb.checked = true;
+                });
+            }
+            updateProgress();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadProgress);
+    </script>
+</body>
+</html>
